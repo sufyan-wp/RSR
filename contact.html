@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact Royal Shinwari Restaurant – Address, phone, WhatsApp, table booking form, and opening hours." />
+  <title>Contact – Royal Shinwari Restaurant</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* CONTACT GRID */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 48px;
+      padding: 80px 0;
+    }
+
+    /* CONTACT INFO */
+    .contact-info-card {
+      background: var(--dark2);
+      padding: 48px 36px;
+      border-top: 3px solid var(--gold);
+    }
+    .contact-info-title {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+    .contact-info-subtitle {
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+    .contact-detail {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .contact-detail:last-of-type { border-bottom: none; }
+    .contact-detail-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .contact-detail-body h5 {
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .contact-detail-body p, .contact-detail-body a {
+      font-size: 0.9rem;
+      color: var(--light-gray);
+      line-height: 1.7;
+      transition: var(--transition);
+    }
+    .contact-detail-body a:hover { color: var(--gold); }
+
+    .wa-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
+      background: #25D366;
+      color: white;
+      padding: 14px 28px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: var(--transition);
+    }
+    .wa-btn:hover { background: #20b858; transform: translateY(-2px); }
+    .wa-btn i { font-size: 1.3rem; }
+
+    /* HOURS TABLE */
+    .hours-table {
+      width: 100%;
+      margin-top: 28px;
+      border-collapse: collapse;
+    }
+    .hours-table tr { border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .hours-table td { padding: 10px 0; font-size: 0.85rem; }
+    .hours-table td:first-child { color: var(--gray); }
+    .hours-table td:last-child { color: var(--white); text-align: right; }
+    .hours-table tr.today td { color: var(--gold); font-weight: 600; }
+
+    /* BOOKING FORM */
+    .booking-card {
+      background: var(--dark2);
+      padding: 48px 40px;
+      border-top: 3px solid var(--dark-red);
+    }
+    .booking-card h2 { font-size: 2rem; margin-bottom: 8px; }
+    .booking-card .sub { font-size: 0.85rem; color: var(--gray); margin-bottom: 36px; line-height: 1.7; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group.full { grid-column: span 2; }
+    .form-group label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      padding: 14px 18px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+      -webkit-appearance: none;
+    }
+    .form-group select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C9A84C'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 20px;
+      padding-right: 40px;
+    }
+    .form-group select option { background: var(--dark3); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--gray); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--black);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: linear-gradient(135deg, var(--gold-light), var(--gold)); transform: translateY(-2px); }
+
+    .success-msg {
+      display: none;
+      background: rgba(76,175,80,0.1);
+      border: 1px solid rgba(76,175,80,0.4);
+      color: #A5D6A7;
+      padding: 16px 20px;
+      font-size: 0.88rem;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .success-msg.show { display: block; }
+
+    /* MAP */
+    .map-section {
+      background: var(--dark2);
+      padding: 80px 0 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .map-header { text-align: center; margin-bottom: 40px; }
+    .map-embed {
+      width: 100%;
+      height: 420px;
+      border: none;
+      display: block;
+      filter: grayscale(40%) invert(80%) contrast(90%);
+      opacity: 0.85;
+    }
+
+    @media (max-width: 900px) {
+      .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+    }
+    @media (max-width: 480px) {
+      .booking-card { padding: 32px 24px; }
+      .contact-info-card { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">Royal Shinwari</span>
+        <span class="logo-sub">Authentic Taste, Royal Experience</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+        <li><a href="#booking" class="nav-cta">Book a Table</a></li>
+      </ul>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" id="navClose"><i class="fas fa-times"></i></button>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="menu.html">Menu</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact</a>
+  <a href="#booking" style="color:var(--gold)">Book a Table</a>
+</div>
+
+<section class="page-hero">
+  <div class="page-hero-content">
+    <h1>Get in <span class="gold-text">Touch</span></h1>
+    <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span>Contact</span></p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="contact-grid">
+
+    <!-- LEFT: CONTACT INFO -->
+    <div class="fade-up">
+      <div class="contact-info-card">
+        <h2 class="contact-info-title">Contact <span class="gold-text">Info</span></h2>
+        <p class="contact-info-subtitle">We'd love to hear from you. Visit us, call us, or drop a message anytime.</p>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fas fa-location-dot"></i></div>
+          <div class="contact-detail-body">
+            <h5>Our Location</h5>
+            <p>Main Bazar Road, Royal Chowk,<br>Khanewal, Punjab 58150, Pakistan</p>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fas fa-phone"></i></div>
+          <div class="contact-detail-body">
+            <h5>Phone Numbers</h5>
+            <a href="tel:+923001234567">+92 300 123 4567</a><br>
+            <a href="tel:+923007654321">+92 300 765 4321</a>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fas fa-envelope"></i></div>
+          <div class="contact-detail-body">
+            <h5>Email Address</h5>
+            <a href="mailto:info@royalshinwari.pk">info@royalshinwari.pk</a><br>
+            <a href="mailto:reservations@royalshinwari.pk">reservations@royalshinwari.pk</a>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fas fa-clock"></i></div>
+          <div class="contact-detail-body">
+            <h5>Opening Hours</h5>
+            <table class="hours-table">
+              <tr class="today">
+                <td>Monday – Friday</td>
+                <td>12:00 PM – 1:00 AM</td>
+              </tr>
+              <tr class="today">
+                <td>Saturday – Sunday</td>
+                <td>11:00 AM – 2:00 AM</td>
+              </tr>
+              <tr>
+                <td>Public Holidays</td>
+                <td>11:00 AM – 2:00 AM</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <a href="https://wa.me/923001234567?text=Hello! I'd like to connect with Royal Shinwari Restaurant." class="wa-btn" target="_blank">
+          <i class="fab fa-whatsapp"></i>
+          <span>Chat on WhatsApp</span>
+        </a>
+
+        <div class="social-links" style="margin-top: 28px;">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: BOOKING FORM -->
+    <div class="fade-up delay-2" id="booking">
+      <div class="booking-card">
+        <h2>Reserve Your <span class="gold-text">Table</span></h2>
+        <p class="sub">Book a table in advance for a seamless royal dining experience. We'll confirm your reservation via WhatsApp or phone call.</p>
+
+        <form id="bookingForm" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">First Name *</label>
+              <input type="text" id="fname" name="fname" placeholder="Muhammad" required />
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name *</label>
+              <input type="text" id="lname" name="lname" placeholder="Ahmed" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" name="phone" placeholder="+92 300 0000000" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" placeholder="your@email.com" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Reservation Date *</label>
+              <input type="date" id="date" name="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Preferred Time *</label>
+              <select id="time" name="time" required>
+                <option value="">Select Time</option>
+                <option>12:00 PM – 1:00 PM</option>
+                <option>1:00 PM – 2:00 PM</option>
+                <option>2:00 PM – 3:00 PM</option>
+                <option>3:00 PM – 4:00 PM</option>
+                <option>5:00 PM – 6:00 PM</option>
+                <option>6:00 PM – 7:00 PM</option>
+                <option>7:00 PM – 8:00 PM</option>
+                <option>8:00 PM – 9:00 PM</option>
+                <option>9:00 PM – 10:00 PM</option>
+                <option>10:00 PM – 11:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="guests">Number of Guests *</label>
+              <select id="guests" name="guests" required>
+                <option value="">Select Guests</option>
+                <option>1 – 2 Persons</option>
+                <option>3 – 4 Persons</option>
+                <option>5 – 6 Persons</option>
+                <option>7 – 10 Persons</option>
+                <option>11 – 20 Persons (Group)</option>
+                <option>20+ Persons (Event)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="occasion">Occasion</label>
+              <select id="occasion" name="occasion">
+                <option value="">Select Occasion</option>
+                <option>Family Dinner</option>
+                <option>Birthday Celebration</option>
+                <option>Wedding / Walima</option>
+                <option>Business Lunch</option>
+                <option>Anniversary</option>
+                <option>Corporate Event</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label for="seating">Seating Preference</label>
+            <select id="seating" name="seating">
+              <option value="">No Preference</option>
+              <option>Indoor – Main Dining Hall</option>
+              <option>Indoor – VIP Private Room</option>
+              <option>Family Hall</option>
+              <option>Outdoor / Terrace</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="notes">Special Requests / Notes</label>
+            <textarea id="notes" name="notes" placeholder="Any dietary requirements, allergies, special arrangements, or additional requests..."></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            <i class="fas fa-calendar-check"></i> &nbsp; Confirm Reservation
+          </button>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+          <i class="fas fa-circle-check" style="color:#81C784; font-size:1.3rem; margin-bottom:8px; display:block;"></i>
+          <strong>Reservation Request Sent!</strong><br>
+          Thank you for choosing Royal Shinwari. We'll contact you within 30 minutes to confirm your table via WhatsApp or phone.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MAP -->
+<section class="map-section">
+  <div class="container">
+    <div class="map-header fade-up">
+      <span class="section-label">Find Us</span>
+      <h2 class="section-title">Our <span class="gold-text">Location</span></h2>
+      <div class="divider"><span class="divider-icon">✦</span></div>
+      <p style="color:var(--gray); font-size:0.88rem; max-width:500px; margin: 0 auto;">
+        Conveniently located at Main Bazar Road, Royal Chowk, Khanewal, Punjab. Easy parking available.
+      </p>
+    </div>
+  </div>
+  <div style="margin-top: 40px;">
+    <iframe
+      class="map-embed"
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d108978.12803891374!2d71.8820!3d30.3009!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3922ca3e3f3c3f3f%3A0x0!2sKhanewal%2C+Punjab%2C+Pakistan!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
+      allowfullscreen
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Royal Shinwari Restaurant Location">
+    </iframe>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Royal Shinwari</span>
+        <p class="footer-tagline">Authentic Taste, Royal Experience</p>
+        <p class="footer-desc">A premium destination for authentic Shinwari cuisine and international dining in Pakistan.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="https://wa.me/923001234567"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="menu.html">Our Menu</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Explore</h4><ul><li><a href="menu.html#bbq">BBQ &amp; Kababs</a></li><li><a href="menu.html#karahi">Shinwari Karahi</a></li><li><a href="menu.html#rice">Rice &amp; Biryani</a></li><li><a href="menu.html#fastfood">Fast Food</a></li><li><a href="#booking">Book a Table</a></li></ul></div>
+      <div class="footer-col"><h4>Contact Us</h4><div class="footer-contact-item"><i class="fas fa-location-dot"></i><span>Main Bazar Road, Royal Chowk, Khanewal, Punjab, Pakistan</span></div><div class="footer-contact-item"><i class="fas fa-phone"></i><span>+92 300 123 4567</span></div><div class="footer-contact-item"><i class="fas fa-clock"></i><span>Mon – Sun: 12:00 PM – 1:00 AM</span></div></div>
+    </div>
+  </div>
+  <div class="container"><div class="footer-bottom"><p>&copy; 2025 Royal Shinwari Restaurant. All Rights Reserved.</p><p>Designed with <span style="color:var(--dark-red)">♥</span> for Royal Experience</p></div></div>
+</footer>
+
+<a href="https://wa.me/923001234567" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+  document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobileNav').classList.add('open'));
+  document.getElementById('navClose').addEventListener('click', () => document.getElementById('mobileNav').classList.remove('open'));
+
+  // Set min date to today
+  const dateInput = document.getElementById('date');
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.setAttribute('min', today);
+
+  // Form submission
+  function handleSubmit(e) {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    const name = `${data.get('fname')} ${data.get('lname')}`;
+    const phone = data.get('phone');
+    const date = data.get('date');
+    const time = data.get('time');
+    const guests = data.get('guests');
+    const occasion = data.get('occasion') || 'Not specified';
+    const seating = data.get('seating') || 'No preference';
+    const notes = data.get('notes') || 'None';
+
+    const msg = encodeURIComponent(
+      `🍽️ *Table Reservation Request*\n\n` +
+      `*Name:* ${name}\n` +
+      `*Phone:* ${phone}\n` +
+      `*Date:* ${date}\n` +
+      `*Time:* ${time}\n` +
+      `*Guests:* ${guests}\n` +
+      `*Occasion:* ${occasion}\n` +
+      `*Seating:* ${seating}\n` +
+      `*Notes:* ${notes}\n\n` +
+      `Please confirm my reservation. Thank you!`
+    );
+
+    // Show success message
+    document.getElementById('successMsg').classList.add('show');
+    e.target.reset();
+
+    // Open WhatsApp
+    setTimeout(() => {
+      window.open(`https://wa.me/923001234567?text=${msg}`, '_blank');
+    }, 500);
+
+    // Scroll to success
+    document.getElementById('successMsg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Fade observer
+  const observer = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Royal Shinwari Restaurant Menu – BBQ, Shinwari Karahi, Fast Food, Biryani, Rice and Drinks with prices." />
+  <title>Menu – Royal Shinwari Restaurant</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* CATEGORY TABS */
+    .menu-tabs-bar {
+      background: var(--dark2);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      position: sticky;
+      top: 68px;
+      z-index: 100;
+      padding: 0;
+    }
+    .menu-tabs {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .menu-tabs::-webkit-scrollbar { display: none; }
+    .menu-tab {
+      flex-shrink: 0;
+      padding: 18px 32px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+    .menu-tab i { font-size: 0.95rem; }
+    .menu-tab:hover { color: var(--gold); }
+    .menu-tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* MENU SECTIONS */
+    .menu-section { display: none; }
+    .menu-section.active { display: block; }
+
+    .menu-section-header {
+      text-align: center;
+      padding: 70px 0 50px;
+    }
+    .menu-section-icon {
+      font-size: 3rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: block;
+    }
+    .menu-section-header h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: 12px; }
+    .menu-section-header p { font-size: 0.88rem; color: var(--gray); max-width: 500px; margin: 0 auto; }
+
+    /* MENU ITEMS */
+    .menu-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      padding-bottom: 80px;
+    }
+
+    .menu-item {
+      display: flex;
+      gap: 0;
+      background: var(--dark2);
+      transition: var(--transition);
+      overflow: hidden;
+      position: relative;
+    }
+    .menu-item:hover { background: var(--dark3); }
+    .menu-item-img-wrap {
+      width: 120px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .menu-item-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .menu-item:hover .menu-item-img-wrap img { transform: scale(1.08); }
+    .menu-item-body {
+      flex: 1;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .menu-item-top {}
+    .menu-item-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+    }
+    .badge-spicy { background: rgba(139,26,26,0.25); color: #FF6B6B; border: 1px solid rgba(139,26,26,0.4); }
+    .badge-popular { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+    .badge-new { background: rgba(76,175,80,0.15); color: #81C784; border: 1px solid rgba(76,175,80,0.3); }
+    .badge-veg { background: rgba(139,195,74,0.15); color: #AED581; border: 1px solid rgba(139,195,74,0.3); }
+    .badge-mild { background: rgba(100,181,246,0.15); color: #90CAF9; border: 1px solid rgba(100,181,246,0.3); }
+
+    .menu-item-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--white);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .menu-item-desc {
+      font-size: 0.78rem;
+      color: var(--gray);
+      line-height: 1.65;
+    }
+    .menu-item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .menu-item-price {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .menu-item-order {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.4);
+      padding: 6px 14px;
+      transition: var(--transition);
+      cursor: pointer;
+      background: none;
+      font-family: var(--font-body);
+    }
+    .menu-item-order:hover { background: var(--gold); color: var(--black); }
+
+    /* SPECIAL HEADER item (full-width) */
+    .menu-item.wide {
+      grid-column: span 2;
+    }
+    .menu-item.wide .menu-item-img-wrap {
+      width: 200px;
+    }
+
+    /* DIVIDERS IN MENU */
+    .menu-cat-divider {
+      grid-column: span 2;
+      text-align: center;
+      padding: 32px 0 20px;
+    }
+    .menu-cat-divider h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      position: relative;
+      display: inline-block;
+    }
+    .menu-cat-divider h3::before, .menu-cat-divider h3::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 80px;
+      height: 1px;
+      background: rgba(201,168,76,0.4);
+    }
+    .menu-cat-divider h3::before { right: calc(100% + 16px); }
+    .menu-cat-divider h3::after { left: calc(100% + 16px); }
+
+    @media (max-width: 768px) {
+      .menu-items-grid { grid-template-columns: 1fr; }
+      .menu-item.wide { grid-column: span 1; }
+      .menu-cat-divider { grid-column: span 1; }
+      .menu-item-img-wrap { width: 100px; }
+    }
+    @media (max-width: 480px) {
+      .menu-tab { padding: 14px 20px; font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">Royal Shinwari</span>
+        <span class="logo-sub">Authentic Taste, Royal Experience</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="menu.html" class="active">Menu</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="contact.html#booking" class="nav-cta">Book a Table</a></li>
+      </ul>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" id="navClose"><i class="fas fa-times"></i></button>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="menu.html">Menu</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact</a>
+  <a href="contact.html#booking" style="color:var(--gold)">Book a Table</a>
+</div>
+
+<section class="page-hero">
+  <div class="page-hero-content">
+    <h1>Our <span class="gold-text">Menu</span></h1>
+    <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span>Menu</span></p>
+  </div>
+</section>
+
+<!-- TABS -->
+<div class="menu-tabs-bar">
+  <div class="container">
+    <div class="menu-tabs">
+      <button class="menu-tab active" data-tab="bbq"><i class="fas fa-fire"></i> BBQ &amp; Kabab</button>
+      <button class="menu-tab" data-tab="karahi"><i class="fas fa-pot-food"></i> Shinwari Karahi</button>
+      <button class="menu-tab" data-tab="fastfood"><i class="fas fa-burger"></i> Fast Food</button>
+      <button class="menu-tab" data-tab="rice"><i class="fas fa-bowl-rice"></i> Rice &amp; Biryani</button>
+      <button class="menu-tab" data-tab="drinks"><i class="fas fa-glass-water"></i> Drinks</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BBQ ===== -->
+<section class="menu-section active" id="bbq">
+  <div class="container">
+    <div class="menu-section-header fade-up">
+      <i class="fas fa-fire menu-section-icon"></i>
+      <h2>BBQ &amp; <span class="gold-text">Kabab</span></h2>
+      <p>Freshly grilled over traditional charcoal — the true taste of Pashtun BBQ mastery.</p>
+    </div>
+    <div class="menu-items-grid">
+
+      <div class="menu-cat-divider"><h3>Kababs</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=300" alt="Chapli Kabab" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Best Seller</span><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Chapli Kabab</div>
+            <p class="menu-item-desc">Authentic Peshawari minced beef patties with pomegranate seeds, coriander, and secret spices. Served with naan and chutney.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 120 / piece</span>
+            <button class="menu-item-order" data-item-id="chapli-kabab" onclick="addToCart('chapli-kabab', 'Chapli Kabab', 120, 'BBQ', 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300" alt="Seekh Kabab" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Popular</span></div>
+            <div class="menu-item-name">Seekh Kabab</div>
+            <p class="menu-item-desc">Minced meat skewers blended with fresh herbs and spices, charcoal-grilled to perfection on iron skewers.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 140 / piece</span>
+            <button class="menu-item-order" data-item-id="seekh-kabab" onclick="addToCart('seekh-kabab', 'Seekh Kabab', 140, 'BBQ', 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=300" alt="Chicken Tikka" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Chicken Tikka (Full)</div>
+            <p class="menu-item-desc">Marinated chicken pieces in yogurt and spices, grilled in a traditional clay tandoor. Juicy, smoky, and unforgettable.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,100</span>
+            <button class="menu-item-order" data-item-id="chicken-tikka" onclick="addToCart('chicken-tikka', 'Chicken Tikka (Full)', 1100, 'BBQ', 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=300" alt="Mutton Boti" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Mutton Boti Kabab</div>
+            <p class="menu-item-desc">Tender mutton chunks marinated overnight in aromatic spices and grilled to smoky perfection.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,400</span>
+            <button class="menu-item-order" data-item-id="mutton-boti" onclick="addToCart('mutton-boti', 'Mutton Boti Kabab', 1400, 'BBQ', 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-cat-divider"><h3>Tandoor Specials</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1606471191009-63994c53433b?w=300" alt="Malai Boti" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-mild">Mild</span></div>
+            <div class="menu-item-name">Malai Boti</div>
+            <p class="menu-item-desc">Cream-marinated chicken cubes grilled gently for a soft, rich, and mildly spiced experience.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,200</span>
+            <button class="menu-item-order" data-item-id="malai-boti" onclick="addToCart('malai-boti', 'Malai Boti', 1200, 'BBQ', 'https://images.unsplash.com/photo-1606471191009-63994c53433b?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=300" alt="Mixed BBQ Platter" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Family Special</span></div>
+            <div class="menu-item-name">Royal BBQ Mixed Platter</div>
+            <p class="menu-item-desc">A feast for four — includes chapli kabab, seekh kabab, chicken tikka, boti, naan, raita, and salad.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 3,500</span>
+            <button class="menu-item-order" data-item-id="bbq-platter" onclick="addToCart('bbq-platter', 'Royal BBQ Mixed Platter', 3500, 'BBQ', 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1558030006-450675393462?w=300" alt="Tandoori Naan" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-veg">🌿 Veg</span></div>
+            <div class="menu-item-name">Tandoori Naan / Roghni Naan</div>
+            <p class="menu-item-desc">Freshly baked naan breads from our traditional clay tandoor oven. Plain, butter, or sesame.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 40 – 80</span>
+            <button class="menu-item-order" data-item-id="tandoori-naan" onclick="addToCart('tandoori-naan', 'Tandoori Naan', 60, 'Bread', 'https://images.unsplash.com/photo-1558030006-450675393462?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1544025162-d76594e8bb5d?w=300" alt="Chicken Sajji" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Signature</span></div>
+            <div class="menu-item-name">Chicken Sajji (Whole)</div>
+            <p class="menu-item-desc">Whole marinated chicken slow-roasted on a vertical spit. A classic Balochi-Pashtun delicacy.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,800</span>
+            <button class="menu-item-order" data-item-id="chicken-sajji" onclick="addToCart('chicken-sajji', 'Chicken Sajji (Whole)', 1800, 'BBQ', 'https://images.unsplash.com/photo-1544025162-d76594e8bb5d?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== KARAHI ===== -->
+<section class="menu-section" id="karahi">
+  <div class="container">
+    <div class="menu-section-header fade-up">
+      <i class="fas fa-pot-food menu-section-icon"></i>
+      <h2>Shinwari <span class="gold-text">Karahi</span></h2>
+      <p>Our crown jewel — slow-cooked karahi dishes using traditional recipes passed through generations.</p>
+    </div>
+    <div class="menu-items-grid">
+
+      <div class="menu-cat-divider"><h3>Chicken Karahi</h3></div>
+
+      <div class="menu-item wide fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400" alt="Shinwari Karahi" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Signature Dish</span><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Original Shinwari Karahi (Chicken)</div>
+            <p class="menu-item-desc">Our legendary dish — chicken cooked in a wok with tomatoes, green chilies, fresh coriander, and our secret Shinwari spice blend. Cooked fresh to order, this dish is the heart of Royal Shinwari.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,200 (Half) / Rs. 2,000 (Full)</span>
+            <button class="menu-item-order" data-item-id="shinwari-karahi" onclick="addToCart('shinwari-karahi', 'Shinwari Karahi (Chicken)', 1200, 'Karahi', 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300" alt="White Karahi" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-mild">Mild</span></div>
+            <div class="menu-item-name">White Karahi (Chicken)</div>
+            <p class="menu-item-desc">Creamy, mildly spiced karahi in a white gravy with yogurt, ginger, and green chilies. Rich and aromatic.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,400 (Half) / Rs. 2,200 (Full)</span>
+            <button class="menu-item-order" data-item-id="white-karahi" onclick="addToCart('white-karahi', 'White Karahi (Chicken)', 1400, 'Karahi', 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300" alt="Karahi Gosht" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-spicy">🌶 Spicy</span><span class="badge badge-popular">⭐ Popular</span></div>
+            <div class="menu-item-name">Karahi Gosht (Mutton)</div>
+            <p class="menu-item-desc">Tender mutton slow-cooked in traditional wok with bold Shinwari spices. Deep, rich flavor in every bite.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,800 (Half) / Rs. 3,200 (Full)</span>
+            <button class="menu-item-order" data-item-id="karahi-gosht" onclick="addToCart('karahi-gosht', 'Karahi Gosht (Mutton)', 1800, 'Karahi', 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-cat-divider"><h3>Special Karahis</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=300" alt="Peshawari Karahi" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-new">✦ New</span></div>
+            <div class="menu-item-name">Peshawari Special Karahi</div>
+            <p class="menu-item-desc">Topped with cream, qorma masala, and fried onions. A regal upgrade on our classic karahi.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 1,600 (Half)</span>
+            <button class="menu-item-order" data-item-id="pesh-karahi" onclick="addToCart('pesh-karahi', 'Peshawari Special Karahi', 1600, 'Karahi', 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?w=300" alt="Lamb Karahi" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Premium</span></div>
+            <div class="menu-item-name">Lamb Shoulder Karahi</div>
+            <p class="menu-item-desc">Slow-braised whole lamb shoulder karahi with handpicked spices — the ultimate feast centerpiece.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 4,500 (Full)</span>
+            <button class="menu-item-order" data-item-id="lamb-karahi" onclick="addToCart('lamb-karahi', 'Lamb Shoulder Karahi', 4500, 'Karahi', 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAST FOOD ===== -->
+<section class="menu-section" id="fastfood">
+  <div class="container">
+    <div class="menu-section-header fade-up">
+      <i class="fas fa-burger menu-section-icon"></i>
+      <h2>Fast <span class="gold-text">Food</span></h2>
+      <p>International flavors crafted with royal quality. Burgers, wraps, and more — all made fresh.</p>
+    </div>
+    <div class="menu-items-grid">
+
+      <div class="menu-cat-divider"><h3>Burgers</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300" alt="Royal Zinger Burger" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Best Seller</span></div>
+            <div class="menu-item-name">Royal Zinger Burger</div>
+            <p class="menu-item-desc">Crispy spiced chicken fillet with lettuce, tomato, and our signature Royal sauce in a toasted sesame bun.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 450</span>
+            <button class="menu-item-order" data-item-id="zinger-burger" onclick="addToCart('zinger-burger', 'Royal Zinger Burger', 450, 'Fast Food', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=300" alt="Double Smash Burger" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-new">✦ New</span></div>
+            <div class="menu-item-name">Double Smash Burger</div>
+            <p class="menu-item-desc">Two smashed beef patties, melted cheddar, caramelized onions, pickles, and our house smash sauce.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 650</span>
+            <button class="menu-item-order" data-item-id="smash-burger" onclick="addToCart('smash-burger', 'Double Smash Burger', 650, 'Fast Food', 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=300" alt="BBQ Burger" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">BBQ Chicken Burger</div>
+            <p class="menu-item-desc">Grilled chicken breast with BBQ sauce, coleslaw, and jalapeños. A smoky, spicy treat.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 480</span>
+            <button class="menu-item-order" data-item-id="bbq-burger" onclick="addToCart('bbq-burger', 'BBQ Chicken Burger', 480, 'Fast Food', 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=300" alt="Shinwari Special Burger" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Signature</span><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Shinwari Special Burger</div>
+            <p class="menu-item-desc">A chapli kabab patty in a toasted bun with raita, onion rings, and green chutney. East meets West!</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 520</span>
+            <button class="menu-item-order" data-item-id="shinwari-burger" onclick="addToCart('shinwari-burger', 'Shinwari Special Burger', 520, 'Fast Food', 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-cat-divider"><h3>Wraps, Pizza &amp; Sides</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=300" alt="Chicken Wrap" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-mild">Mild</span></div>
+            <div class="menu-item-name">Grilled Chicken Wrap</div>
+            <p class="menu-item-desc">Grilled chicken strips, fresh vegetables, and garlic mayo wrapped in a warm whole-wheat tortilla.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 380</span>
+            <button class="menu-item-order" data-item-id="chicken-wrap" onclick="addToCart('chicken-wrap', 'Grilled Chicken Wrap', 380, 'Fast Food', 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1573821663912-569905455b1c?w=300" alt="French Fries" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-veg">🌿 Veg</span><span class="badge badge-popular">⭐ Popular</span></div>
+            <div class="menu-item-name">Royal Loaded Fries</div>
+            <p class="menu-item-desc">Golden crispy fries topped with cheese sauce, jalapeños, and special seasoning. The perfect side.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 250 – 350</span>
+            <button class="menu-item-order" data-item-id="loaded-fries" onclick="addToCart('loaded-fries', 'Royal Loaded Fries', 300, 'Fast Food', 'https://images.unsplash.com/photo-1573821663912-569905455b1c?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== RICE & BIRYANI ===== -->
+<section class="menu-section" id="rice">
+  <div class="container">
+    <div class="menu-section-header fade-up">
+      <i class="fas fa-bowl-rice menu-section-icon"></i>
+      <h2>Rice &amp; <span class="gold-text">Biryani</span></h2>
+      <p>Fragrant basmati rice dishes cooked with the finest spices and the tenderest meat.</p>
+    </div>
+    <div class="menu-items-grid">
+
+      <div class="menu-item wide fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400" alt="Royal Special Biryani" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ #1 Rice Dish</span><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Royal Special Biryani</div>
+            <p class="menu-item-desc">Our crown biryani — long-grain basmati rice dum-cooked with tender chicken or mutton, whole spices, saffron, fried onions, and house biryani masala. Served with raita and salad. A true celebration in a plate.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 350 (Single) / Rs. 1,800 (Family)</span>
+            <button class="menu-item-order" data-item-id="royal-biryani" onclick="addToCart('royal-biryani', 'Royal Special Biryani', 350, 'Rice', 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1630383249896-424e482df921?w=300" alt="Pulao" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-mild">Mild</span></div>
+            <div class="menu-item-name">Kabuli Pulao</div>
+            <p class="menu-item-desc">Traditional Afghan-style pulao with tender mutton, raisins, carrots, and slow-cooked basmati rice.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 400 (Single) / Rs. 2,000 (Family)</span>
+            <button class="menu-item-order" data-item-id="kabuli-pulao" onclick="addToCart('kabuli-pulao', 'Kabuli Pulao', 400, 'Rice', 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300" alt="Chicken Biryani" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Popular</span></div>
+            <div class="menu-item-name">Chicken Dum Biryani</div>
+            <p class="menu-item-desc">Bone-in chicken dum biryani with crispy fried onions, mint, saffron water, and aromatic spices.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 320 (Single)</span>
+            <button class="menu-item-order" data-item-id="chicken-biryani" onclick="addToCart('chicken-biryani', 'Chicken Dum Biryani', 320, 'Rice', 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300" alt="Mutton Biryani" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-spicy">🌶 Spicy</span></div>
+            <div class="menu-item-name">Mutton Biryani</div>
+            <p class="menu-item-desc">Succulent mutton on-bone dum-cooked with fragrant basmati rice and royal biryani masala.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 450 (Single)</span>
+            <button class="menu-item-order" data-item-id="mutton-biryani" onclick="addToCart('mutton-biryani', 'Mutton Biryani', 450, 'Rice', 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1528736235302-52922df5c122?w=300" alt="Vegetable Rice" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-veg">🌿 Veg</span></div>
+            <div class="menu-item-name">Vegetable Pulao</div>
+            <p class="menu-item-desc">Basmati rice cooked with fresh seasonal vegetables, herbs, and mild aromatic spices. Light and wholesome.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 220 (Single)</span>
+            <button class="menu-item-order" data-item-id="veg-pulao" onclick="addToCart('veg-pulao', 'Vegetable Pulao', 220, 'Rice', 'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== DRINKS ===== -->
+<section class="menu-section" id="drinks">
+  <div class="container">
+    <div class="menu-section-header fade-up">
+      <i class="fas fa-glass-water menu-section-icon"></i>
+      <h2><span class="gold-text">Drinks</span> &amp; Beverages</h2>
+      <p>Refresh yourself with our selection of traditional and modern beverages.</p>
+    </div>
+    <div class="menu-items-grid">
+
+      <div class="menu-cat-divider"><h3>Traditional Drinks</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300" alt="Lassi" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Favorite</span></div>
+            <div class="menu-item-name">Royal Doodh Patti Chai</div>
+            <p class="menu-item-desc">Rich, creamy Pakistani milk tea simmered with cardamom and spices. The perfect companion to any meal.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 60 – 120</span>
+            <button class="menu-item-order" data-item-id="doodh-patti" onclick="addToCart('doodh-patti', 'Royal Doodh Patti Chai', 80, 'Drinks', 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=300" alt="Lassi" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Classic</span></div>
+            <div class="menu-item-name">Sweet / Salted Lassi</div>
+            <p class="menu-item-desc">Thick, frothy yogurt-based drink. Available sweet or salted with rose water or plain.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 100 – 150</span>
+            <button class="menu-item-order" data-item-id="lassi" onclick="addToCart('lassi', 'Sweet / Salted Lassi', 120, 'Drinks', 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300" alt="Lemon Drink" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-new">✦ New</span></div>
+            <div class="menu-item-name">Royal Shahi Qehwa</div>
+            <p class="menu-item-desc">Traditional green tea infused with cardamom, saffron, and almonds. A royal digestive treat.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 120</span>
+            <button class="menu-item-order" data-item-id="qehwa" onclick="addToCart('qehwa', 'Royal Shahi Qehwa', 120, 'Drinks', 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-cat-divider"><h3>Cold Drinks &amp; Juices</h3></div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=300" alt="Fresh Juice" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-veg">Fresh</span></div>
+            <div class="menu-item-name">Fresh Fruit Juice</div>
+            <p class="menu-item-desc">Freshly squeezed seasonal fruit juices — Mango, Orange, Watermelon, Guava, or Mixed.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 150 – 200</span>
+            <button class="menu-item-order" data-item-id="fresh-juice" onclick="addToCart('fresh-juice', 'Fresh Fruit Juice', 180, 'Drinks', 'https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up delay-1">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300" alt="Cold Drinks" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"></div>
+            <div class="menu-item-name">Soft Drinks / Bottled Water</div>
+            <p class="menu-item-desc">Coca-Cola, Sprite, Fanta, 7UP, Pepsi, Mineral Water (330ml / 500ml / 1.5L).</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 70 – 150</span>
+            <button class="menu-item-order" data-item-id="soft-drink" onclick="addToCart('soft-drink', 'Soft Drink / Water', 90, 'Drinks', 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item fade-up">
+        <div class="menu-item-img-wrap">
+          <img src="https://images.unsplash.com/photo-1568624329867-5e44e9e6fdb2?w=300" alt="Milkshake" loading="lazy" />
+        </div>
+        <div class="menu-item-body">
+          <div class="menu-item-top">
+            <div class="menu-item-badges"><span class="badge badge-popular">⭐ Popular</span></div>
+            <div class="menu-item-name">Royal Milkshakes</div>
+            <p class="menu-item-desc">Thick and creamy milkshakes — Mango, Chocolate, Strawberry, Oreo, or Banana. Made fresh with real milk.</p>
+          </div>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">Rs. 250 – 300</span>
+            <button class="menu-item-order" data-item-id="milkshake" onclick="addToCart('milkshake', 'Royal Milkshakes', 270, 'Drinks', 'https://images.unsplash.com/photo-1568624329867-5e44e9e6fdb2?w=300')"><i class="fas fa-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Royal Shinwari</span>
+        <p class="footer-tagline">Authentic Taste, Royal Experience</p>
+        <p class="footer-desc">A premium destination for authentic Shinwari cuisine and international dining.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="https://wa.me/923001234567"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="menu.html">Our Menu</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Categories</h4><ul><li><a href="#bbq">BBQ &amp; Kababs</a></li><li><a href="#karahi">Shinwari Karahi</a></li><li><a href="#rice">Rice &amp; Biryani</a></li><li><a href="#fastfood">Fast Food</a></li><li><a href="#drinks">Drinks</a></li></ul></div>
+      <div class="footer-col"><h4>Contact Us</h4><div class="footer-contact-item"><i class="fas fa-location-dot"></i><span>Main Bazar Road, Royal Chowk, Khanewal</span></div><div class="footer-contact-item"><i class="fas fa-phone"></i><span>+92 300 123 4567</span></div><div class="footer-contact-item"><i class="fas fa-clock"></i><span>Mon – Sun: 12:00 PM – 1:00 AM</span></div></div>
+    </div>
+  </div>
+  <div class="container"><div class="footer-bottom"><p>&copy; 2025 Royal Shinwari Restaurant. All Rights Reserved.</p><p>Designed with <span style="color:var(--dark-red)">♥</span> for Royal Experience</p></div></div>
+</footer>
+
+<!-- CART FLOATING BAR -->
+<div id="cartBar" style="display:none; position:fixed; bottom:0; left:0; right:0; z-index:800; background:var(--dark2); border-top:1px solid rgba(201,168,76,0.3); padding:14px 24px; box-shadow:0 -8px 40px rgba(0,0,0,0.6);">
+  <div style="max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div style="width:42px; height:42px; background:var(--gold); display:flex; align-items:center; justify-content:center; position:relative; border-radius:4px;">
+        <i class="fas fa-shopping-bag" style="color:var(--black); font-size:1rem;"></i>
+        <span id="cartBarCount" style="position:absolute; top:-6px; right:-6px; background:var(--dark-red); color:white; font-size:0.6rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
+      </div>
+      <div>
+        <div style="font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gray);">Items in Cart</div>
+        <div style="font-family:var(--font-display); font-size:1.1rem; color:var(--gold); font-weight:700;" id="cartBarTotal">Rs. 0</div>
+      </div>
+    </div>
+    <a href="cart.html" style="display:inline-flex; align-items:center; gap:10px; padding:13px 32px; background:linear-gradient(135deg, var(--gold), var(--gold-dark)); color:var(--black); font-family:var(--font-body); font-size:0.78rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; transition:var(--transition);">
+      <i class="fas fa-shopping-bag"></i> View Cart &amp; Checkout
+    </a>
+  </div>
+</div>
+
+<a href="https://wa.me/923001234567" class="wa-float" style="bottom: 80px;" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+  document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobileNav').classList.add('open'));
+  document.getElementById('navClose').addEventListener('click', () => document.getElementById('mobileNav').classList.remove('open'));
+
+  // Tab switching
+  const tabs = document.querySelectorAll('.menu-tab');
+  const sections = document.querySelectorAll('.menu-section');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+      document.querySelectorAll('.menu-section.active .fade-up').forEach(el => {
+        el.classList.remove('visible');
+        setTimeout(() => el.classList.add('visible'), 50);
+      });
+    });
+  });
+
+  const hash = window.location.hash.replace('#', '');
+  if (hash) {
+    const targetTab = document.querySelector(`[data-tab="${hash}"]`);
+    if (targetTab) targetTab.click();
+  }
+
+  const observer = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ===== CART SYSTEM =====
+  let cart = JSON.parse(localStorage.getItem('rsr_cart') || '[]');
+
+  function saveCart() { localStorage.setItem('rsr_cart', JSON.stringify(cart)); }
+
+  function addToCart(id, name, price, cat, img) {
+    const existing = cart.find(i => i.id === id);
+    if (existing) { existing.qty++; }
+    else { cart.push({ id, name, price, cat, img, qty: 1 }); }
+    saveCart();
+    updateCartBar();
+    updateButtonState(id);
+    showToast(`${name} added to cart!`);
+  }
+
+  function updateCartBar() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const bar = document.getElementById('cartBar');
+    bar.style.display = count > 0 ? 'block' : 'none';
+    document.getElementById('cartBarCount').textContent = count;
+    document.getElementById('cartBarTotal').textContent = 'Rs. ' + total.toLocaleString();
+    // Also update body padding so bar doesn't cover content
+    document.body.style.paddingBottom = count > 0 ? '80px' : '0';
+  }
+
+  function updateButtonState(id) {
+    const btn = document.querySelector(`button[data-item-id="${id}"]`);
+    if (!btn) return;
+    const item = cart.find(i => i.id === id);
+    if (item) {
+      btn.innerHTML = `<i class="fas fa-check"></i> In Cart (${item.qty})`;
+      btn.style.background = 'rgba(201,168,76,0.15)';
+      btn.style.color = 'var(--gold)';
+      btn.style.borderColor = 'var(--gold)';
+    }
+  }
+
+  function refreshAllButtons() {
+    cart.forEach(item => updateButtonState(item.id));
+  }
+
+  function showToast(msg) {
+    const existing = document.querySelector('.rsr-toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'rsr-toast';
+    toast.style.cssText = `position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--dark2);border:1px solid rgba(201,168,76,0.4);color:var(--white);padding:12px 24px;font-size:0.82rem;font-family:var(--font-body);z-index:9999;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,0.5);`;
+    toast.innerHTML = `<i class="fas fa-check-circle" style="color:var(--gold);margin-right:8px;"></i>${msg}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+
+  // WhatsApp fallback
+  function orderViaWA(item) {
+    const msg = encodeURIComponent(`Hello! I'd like to order: ${item}\nPlease confirm availability and price. Thank you!`);
+    window.open(`https://wa.me/923001234567?text=${msg}`, '_blank');
+  }
+
+  updateCartBar();
+  refreshAllButtons();
+
+  // Update nav cart count on load
+  (function() {
+    const c = JSON.parse(localStorage.getItem('rsr_cart') || '[]');
+    const n = c.reduce((s,i)=>s+i.qty,0);
+    const el = document.getElementById('navCartCount');
+    if(el) el.textContent = n;
+  })();
+
+</script>
+</body>
+</html>

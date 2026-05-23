@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Royal Shinwari Restaurant – Your Cart & Checkout. Review your order and place it online." />
+  <title>Cart & Checkout – Royal Shinwari Restaurant</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+
+    /* ===== STEP INDICATOR ===== */
+    .steps-bar {
+      background: var(--dark2);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0;
+    }
+    .steps-inner {
+      display: flex;
+      align-items: stretch;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .step {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 16px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      position: relative;
+      transition: var(--transition);
+    }
+    .step.active { color: var(--gold); }
+    .step.done { color: var(--gray); }
+    .step::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      height: 3px;
+      background: transparent;
+    }
+    .step.active::after { background: var(--gold); }
+    .step.done::after { background: rgba(201,168,76,0.3); }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700;
+      border: 1.5px solid currentColor;
+      flex-shrink: 0;
+    }
+    .step.done .step-num { background: rgba(201,168,76,0.15); }
+    .step.active .step-num { background: var(--gold); color: var(--black); border-color: var(--gold); }
+    .step-arrow {
+      width: 20px; color: rgba(255,255,255,0.1);
+      text-align: center; font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 32px;
+      padding: 60px 0 80px;
+      align-items: start;
+    }
+
+    /* ===== PANEL ===== */
+    .panel {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .panel-header {
+      padding: 24px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-header h3 {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .panel-body { padding: 32px; }
+
+    /* ===== CART ITEMS ===== */
+    .cart-empty {
+      text-align: center;
+      padding: 60px 32px;
+    }
+    .cart-empty i { font-size: 3.5rem; color: rgba(201,168,76,0.2); margin-bottom: 20px; display: block; }
+    .cart-empty h3 { font-size: 1.4rem; margin-bottom: 12px; color: var(--white); }
+    .cart-empty p { font-size: 0.88rem; color: var(--gray); margin-bottom: 28px; }
+
+    .cart-item {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 20px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: var(--transition);
+    }
+    .cart-item:hover { background: rgba(255,255,255,0.02); }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-img {
+      width: 70px; height: 70px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--white);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cart-item-cat {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .cart-item-unit { font-size: 0.78rem; color: var(--gray); }
+    .cart-item-qty {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .qty-btn {
+      width: 32px; height: 32px;
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+      font-family: var(--font-body);
+    }
+    .qty-btn:hover { background: rgba(201,168,76,0.15); }
+    .qty-val {
+      width: 36px; height: 32px;
+      text-align: center;
+      background: var(--dark3);
+      border: none;
+      color: var(--white);
+      font-size: 0.88rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+    }
+    .cart-item-price {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--gold);
+      font-weight: 700;
+      min-width: 90px;
+      text-align: right;
+    }
+    .cart-item-remove {
+      width: 32px; height: 32px;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.2);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .cart-item-remove:hover { color: #EF5350; background: rgba(239,83,80,0.1); }
+
+    /* SPECIAL INSTRUCTIONS */
+    .special-instructions {
+      margin: 0 32px 32px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .special-instructions label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .special-instructions textarea {
+      width: 100%;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      resize: none;
+      height: 80px;
+      outline: none;
+      transition: var(--transition);
+    }
+    .special-instructions textarea:focus { border-color: var(--gold); }
+    .special-instructions textarea::placeholder { color: var(--gray); }
+
+    /* ===== ORDER SUMMARY ===== */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-row span:first-child { font-size: 0.85rem; color: var(--gray); }
+    .summary-row span:last-child { font-size: 0.9rem; color: var(--white); font-weight: 500; }
+    .summary-row.total {
+      border-top: 1px solid rgba(201,168,76,0.3);
+      margin-top: 8px;
+      padding-top: 16px;
+    }
+    .summary-row.total span:first-child { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white); }
+    .summary-row.total span:last-child { font-family: var(--font-display); font-size: 1.6rem; color: var(--gold); font-weight: 700; }
+
+    .promo-row {
+      display: flex;
+      gap: 0;
+      margin: 20px 0;
+    }
+    .promo-row input {
+      flex: 1;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-right: none;
+      color: var(--white);
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .promo-row input::placeholder { color: var(--gray); }
+    .promo-row input:focus { border-color: var(--gold); }
+    .promo-row button {
+      padding: 12px 20px;
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .promo-row button:hover { background: var(--gold-light); }
+    .promo-applied {
+      display: none;
+      font-size: 0.78rem;
+      color: #81C784;
+      padding: 8px 0;
+    }
+    .promo-applied.show { display: flex; align-items: center; gap: 6px; }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--black);
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 20px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .checkout-btn:hover { background: linear-gradient(135deg, var(--gold-light), var(--gold)); transform: translateY(-2px); box-shadow: var(--shadow-gold); }
+    .checkout-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .wa-order-btn {
+      width: 100%;
+      padding: 14px;
+      background: #25D366;
+      color: white;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .wa-order-btn:hover { background: #20b858; transform: translateY(-2px); }
+
+    .secure-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--gray);
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ===== CHECKOUT FORM (Step 2) ===== */
+    .checkout-view { display: none; }
+    .checkout-view.active { display: block; }
+    .cart-view { display: block; }
+    .cart-view.hidden { display: none; }
+
+    .form-section-title {
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      margin-bottom: 24px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+      -webkit-appearance: none;
+    }
+    .form-group select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C9A84C'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 20px;
+      padding-right: 36px;
+    }
+    .form-group select option { background: var(--dark3); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.1); }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--gray); }
+
+    /* PAYMENT METHODS */
+    .payment-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .payment-option:hover { border-color: rgba(201,168,76,0.3); }
+    .payment-option.selected { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+    .payment-option input[type="radio"] { display: none; }
+    .payment-radio {
+      width: 18px; height: 18px;
+      border: 2px solid var(--gray);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .payment-option.selected .payment-radio {
+      border-color: var(--gold);
+    }
+    .payment-option.selected .payment-radio::after {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: block;
+    }
+    .payment-icon { font-size: 1.4rem; }
+    .payment-info h5 { font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+    .payment-info p { font-size: 0.75rem; color: var(--gray); }
+    .payment-badge {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(201,168,76,0.15);
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 3px 8px;
+    }
+
+    .back-btn {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: var(--font-body);
+      transition: var(--transition);
+      margin-bottom: 28px;
+    }
+    .back-btn:hover { color: var(--gold); }
+
+    /* ===== SUCCESS PAGE ===== */
+    .success-view { display: none; }
+    .success-view.active { display: block; }
+    .success-card {
+      background: var(--dark2);
+      padding: 80px 40px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .success-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(129,199,132,0.12);
+      border: 2px solid rgba(129,199,132,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      color: #81C784;
+      margin: 0 auto 28px;
+    }
+    .success-card h2 { font-size: 2rem; margin-bottom: 12px; }
+    .success-card .order-id {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .success-card p { font-size: 0.9rem; color: var(--gray); max-width: 480px; margin: 0 auto 36px; line-height: 1.8; }
+    .success-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.05);
+      margin: 32px auto;
+      max-width: 500px;
+    }
+    .success-detail {
+      background: var(--dark2);
+      padding: 20px;
+      text-align: center;
+    }
+    .success-detail i { font-size: 1.3rem; color: var(--gold); margin-bottom: 8px; display: block; }
+    .success-detail h5 { font-family: var(--font-body); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); margin-bottom: 4px; }
+    .success-detail p { font-size: 0.85rem; color: var(--white); margin: 0; }
+
+    /* ===== ORDER TYPE TABS ===== */
+    .order-type {
+      display: flex;
+      gap: 0;
+      margin-bottom: 32px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .order-type-btn {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      border: none;
+      color: var(--gray);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .order-type-btn.active { background: var(--gold); color: var(--black); }
+    .order-type-btn:not(.active):hover { color: var(--gold); background: rgba(201,168,76,0.06); }
+
+    /* RECOMMENDED ITEMS */
+    .recommended { border-top: 1px solid rgba(255,255,255,0.05); margin-top: 8px; padding: 24px 32px 28px; }
+    .recommended h4 {
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 16px;
+    }
+    .rec-items { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .rec-items::-webkit-scrollbar { display: none; }
+    .rec-item {
+      flex-shrink: 0;
+      width: 130px;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: var(--transition);
+      overflow: hidden;
+    }
+    .rec-item:hover { border-color: rgba(201,168,76,0.3); }
+    .rec-item img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .rec-item-body { padding: 10px; }
+    .rec-item-name { font-size: 0.78rem; color: var(--white); margin-bottom: 4px; font-family: var(--font-display); }
+    .rec-item-price { font-size: 0.72rem; color: var(--gold); font-weight: 600; }
+    .rec-item-add {
+      width: 100%;
+      padding: 8px;
+      background: rgba(201,168,76,0.1);
+      border: none;
+      color: var(--gold);
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .rec-item-add:hover { background: var(--gold); color: var(--black); }
+
+    /* CART BADGE */
+    .cart-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gold);
+      color: var(--black);
+      font-size: 0.6rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 960px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .steps-inner { gap: 0; }
+      .step { padding: 16px 10px; font-size: 0.6rem; }
+      .step-label { display: none; }
+      .success-details { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">Royal Shinwari</span>
+        <span class="logo-sub">Authentic Taste, Royal Experience</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="cart.html" class="active" style="color:var(--gold)"><i class="fas fa-shopping-bag"></i> Cart <span class="cart-count-badge" id="navCartCount">0</span></a></li>
+      </ul>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" id="navClose"><i class="fas fa-times"></i></button>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="menu.html">Menu</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact</a>
+  <a href="cart.html" style="color:var(--gold)"><i class="fas fa-shopping-bag"></i> Cart</a>
+</div>
+
+<!-- STEP INDICATOR -->
+<div class="steps-bar">
+  <div class="steps-inner">
+    <div class="step active" id="step1">
+      <div class="step-num">1</div>
+      <span class="step-label">Your Cart</span>
+    </div>
+    <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <span class="step-label">Checkout</span>
+    </div>
+    <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <span class="step-label">Confirmed</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ======================== STEP 1: CART ======================== -->
+  <div class="cart-view" id="cartView">
+    <div class="checkout-layout">
+
+      <!-- LEFT: CART ITEMS -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-shopping-bag" style="margin-right:8px"></i> Your Order</h3>
+            <a href="menu.html" style="font-size:0.72rem; color:var(--gold); letter-spacing:0.12em; text-transform:uppercase; font-weight:600;"><i class="fas fa-plus" style="margin-right:4px"></i>Add More</a>
+          </div>
+
+          <!-- EMPTY STATE -->
+          <div class="cart-empty" id="cartEmpty">
+            <i class="fas fa-shopping-bag"></i>
+            <h3>Your cart is empty</h3>
+            <p>Looks like you haven't added anything yet.<br>Browse our menu and add your favourite dishes.</p>
+            <a href="menu.html" class="btn btn-gold"><span><i class="fas fa-utensils"></i> Browse Menu</span></a>
+          </div>
+
+          <!-- ITEMS LIST -->
+          <div id="cartItemsList"></div>
+
+          <!-- SPECIAL INSTRUCTIONS -->
+          <div class="special-instructions" id="specialInstrWrap" style="display:none;">
+            <label for="specialInstr"><i class="fas fa-note-sticky" style="margin-right:6px"></i>Special Instructions</label>
+            <textarea id="specialInstr" placeholder="Any special cooking requests, allergies, or notes for the kitchen..."></textarea>
+          </div>
+        </div>
+
+        <!-- RECOMMENDED -->
+        <div class="panel" style="margin-top: 24px;">
+          <div class="recommended">
+            <h4>⭐ You might also like</h4>
+            <div class="rec-items" id="recItems"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SUMMARY -->
+      <div>
+        <div class="panel">
+          <div class="panel-header"><h3>Order Summary</h3></div>
+          <div class="panel-body">
+            <div class="summary-row">
+              <span>Subtotal (<span id="itemCount">0</span> items)</span>
+              <span id="subtotalVal">Rs. 0</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery Fee</span>
+              <span id="deliveryFee">Rs. 100</span>
+            </div>
+            <div class="summary-row">
+              <span>Tax (5%)</span>
+              <span id="taxVal">Rs. 0</span>
+            </div>
+            <div class="summary-row" id="discountRow" style="display:none;">
+              <span style="color:#81C784;">Promo Discount</span>
+              <span style="color:#81C784;" id="discountVal">- Rs. 0</span>
+            </div>
+
+            <!-- PROMO -->
+            <div style="margin-top: 16px;">
+              <div class="promo-row">
+                <input type="text" id="promoInput" placeholder="Enter promo code" />
+                <button onclick="applyPromo()">Apply</button>
+              </div>
+              <div class="promo-applied" id="promoApplied"><i class="fas fa-check-circle"></i> <span id="promoMsg">Promo applied!</span></div>
+            </div>
+
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="totalVal">Rs. 0</span>
+            </div>
+
+            <button class="checkout-btn" id="proceedBtn" onclick="proceedToCheckout()" disabled>
+              <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+            <button class="wa-order-btn" id="waOrderBtn" onclick="orderViaWhatsApp()">
+              <i class="fab fa-whatsapp" style="font-size:1.1rem"></i> Order via WhatsApp
+            </button>
+            <p class="secure-note"><i class="fas fa-shield-halved"></i> Secure &amp; Trusted Ordering</p>
+          </div>
+        </div>
+
+        <!-- INFO CARDS -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+          <div style="background:var(--dark2); padding:16px; text-align:center; border:1px solid rgba(255,255,255,0.05);">
+            <i class="fas fa-motorcycle" style="color:var(--gold); font-size:1.4rem; display:block; margin-bottom:8px;"></i>
+            <p style="font-size:0.72rem; color:var(--gray); line-height:1.5;">Free delivery over<br><strong style="color:var(--white)">Rs. 1,500</strong></p>
+          </div>
+          <div style="background:var(--dark2); padding:16px; text-align:center; border:1px solid rgba(255,255,255,0.05);">
+            <i class="fas fa-clock" style="color:var(--gold); font-size:1.4rem; display:block; margin-bottom:8px;"></i>
+            <p style="font-size:0.72rem; color:var(--gray); line-height:1.5;">Estimated delivery<br><strong style="color:var(--white)">30–45 min</strong></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================== STEP 2: CHECKOUT ======================== -->
+  <div class="checkout-view" id="checkoutView">
+    <div class="checkout-layout">
+
+      <!-- LEFT: CHECKOUT FORM -->
+      <div>
+        <div class="panel">
+          <div class="panel-header"><h3>Delivery &amp; Payment Details</h3></div>
+          <div class="panel-body">
+            <button class="back-btn" onclick="backToCart()"><i class="fas fa-arrow-left"></i> Back to Cart</button>
+
+            <!-- ORDER TYPE -->
+            <div class="order-type">
+              <button class="order-type-btn active" id="deliveryBtn" onclick="setOrderType('delivery')">
+                <i class="fas fa-motorcycle"></i> Home Delivery
+              </button>
+              <button class="order-type-btn" id="pickupBtn" onclick="setOrderType('pickup')">
+                <i class="fas fa-store"></i> Self Pickup
+              </button>
+              <button class="order-type-btn" id="dineBtn" onclick="setOrderType('dine')">
+                <i class="fas fa-utensils"></i> Dine In
+              </button>
+            </div>
+
+            <!-- CONTACT INFO -->
+            <p class="form-section-title"><i class="fas fa-user" style="margin-right:8px"></i>Contact Information</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name *</label>
+                <input type="text" id="co_fname" placeholder="Muhammad" required />
+              </div>
+              <div class="form-group">
+                <label>Last Name *</label>
+                <input type="text" id="co_lname" placeholder="Ahmed" required />
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="co_phone" placeholder="+92 300 0000000" required />
+              </div>
+              <div class="form-group">
+                <label>Email (Optional)</label>
+                <input type="email" id="co_email" placeholder="your@email.com" />
+              </div>
+            </div>
+
+            <!-- DELIVERY ADDRESS (shown for delivery only) -->
+            <div id="deliveryFields">
+              <p class="form-section-title"><i class="fas fa-location-dot" style="margin-right:8px"></i>Delivery Address</p>
+              <div class="form-row">
+                <div class="form-group full">
+                  <label>Street Address *</label>
+                  <input type="text" id="co_address" placeholder="House #, Street, Area" required />
+                </div>
+                <div class="form-group">
+                  <label>City *</label>
+                  <input type="text" id="co_city" placeholder="Khanewal" required />
+                </div>
+                <div class="form-group">
+                  <label>Nearest Landmark</label>
+                  <input type="text" id="co_landmark" placeholder="Near main mosque, market..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- DINE IN FIELDS -->
+            <div id="dineFields" style="display:none;">
+              <p class="form-section-title"><i class="fas fa-chair" style="margin-right:8px"></i>Dine In Details</p>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Number of Guests</label>
+                  <select id="co_guests">
+                    <option>1 – 2 Persons</option>
+                    <option>3 – 4 Persons</option>
+                    <option>5 – 6 Persons</option>
+                    <option>7 – 10 Persons</option>
+                    <option>10+ Persons</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Preferred Seating</label>
+                  <select id="co_seating">
+                    <option>Main Dining Hall</option>
+                    <option>Family Hall</option>
+                    <option>VIP Private Room</option>
+                    <option>Outdoor / Terrace</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- SCHEDULE -->
+            <p class="form-section-title"><i class="fas fa-clock" style="margin-right:8px"></i>Delivery Time</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Schedule</label>
+                <select id="co_schedule" onchange="toggleScheduleTime()">
+                  <option value="asap">ASAP (30–45 min)</option>
+                  <option value="later">Schedule for Later</option>
+                </select>
+              </div>
+              <div class="form-group" id="scheduleTimeGroup" style="display:none;">
+                <label>Preferred Time</label>
+                <input type="time" id="co_time" />
+              </div>
+            </div>
+
+            <!-- PAYMENT -->
+            <p class="form-section-title"><i class="fas fa-credit-card" style="margin-right:8px"></i>Payment Method</p>
+            <div class="payment-methods">
+              <label class="payment-option selected" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="cod" checked />
+                <div class="payment-radio"></div>
+                <span class="payment-icon">💵</span>
+                <div class="payment-info">
+                  <h5>Cash on Delivery</h5>
+                  <p>Pay when your order arrives</p>
+                </div>
+                <span class="payment-badge">Most Popular</span>
+              </label>
+              <label class="payment-option" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="easypaisa" />
+                <div class="payment-radio"></div>
+                <span class="payment-icon">📱</span>
+                <div class="payment-info">
+                  <h5>Easypaisa / JazzCash</h5>
+                  <p>Mobile wallet payment</p>
+                </div>
+              </label>
+              <label class="payment-option" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="bank" />
+                <div class="payment-radio"></div>
+                <span class="payment-icon">🏦</span>
+                <div class="payment-info">
+                  <h5>Bank Transfer</h5>
+                  <p>Direct bank account transfer</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- NOTES -->
+            <div class="form-group">
+              <label>Order Notes</label>
+              <textarea id="co_notes" rows="2" placeholder="Any extra instructions for delivery or cooking..." style="height:72px; resize:none;"></textarea>
+            </div>
+
+            <button class="checkout-btn" onclick="placeOrder()">
+              <i class="fas fa-check-circle"></i> Place Order Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: ORDER MINI SUMMARY -->
+      <div>
+        <div class="panel">
+          <div class="panel-header"><h3>Your Order</h3></div>
+          <div id="checkoutSummaryItems"></div>
+          <div class="panel-body" style="padding-top:16px;">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="co_subtotal">Rs. 0</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery Fee</span>
+              <span id="co_delivery">Rs. 100</span>
+            </div>
+            <div class="summary-row">
+              <span>Tax (5%)</span>
+              <span id="co_tax">Rs. 0</span>
+            </div>
+            <div class="summary-row" id="co_discRow" style="display:none;">
+              <span style="color:#81C784;">Promo Discount</span>
+              <span style="color:#81C784;" id="co_discount">- Rs. 0</span>
+            </div>
+            <div class="summary-row total">
+              <span>Grand Total</span>
+              <span id="co_total">Rs. 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--dark2); padding:20px; border:1px solid rgba(255,255,255,0.05); margin-top:16px;">
+          <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:14px;">
+            <i class="fas fa-shield-halved" style="color:var(--gold); margin-top:2px;"></i>
+            <p style="font-size:0.78rem; color:var(--gray); line-height:1.6;">Your information is secure. We never share personal details with third parties.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            <i class="fas fa-headset" style="color:var(--gold); margin-top:2px;"></i>
+            <p style="font-size:0.78rem; color:var(--gray); line-height:1.6;">Need help? Call us at <a href="tel:+923001234567" style="color:var(--gold);">+92 300 123 4567</a> or WhatsApp us.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== STEP 3: SUCCESS ======================== -->
+  <div class="success-view" id="successView">
+    <div style="padding: 60px 0 80px;">
+      <div class="success-card">
+        <div class="success-icon"><i class="fas fa-check"></i></div>
+        <h2>Order <span class="gold-text">Confirmed!</span></h2>
+        <p class="order-id" id="orderIdDisplay">Order #RSR-00000</p>
+        <p>Thank you for ordering from Royal Shinwari Restaurant. Your order has been received and is being prepared with love. You will receive a confirmation call or WhatsApp message shortly.</p>
+
+        <div class="success-details">
+          <div class="success-detail">
+            <i class="fas fa-clock"></i>
+            <h5>Est. Time</h5>
+            <p id="successTime">30–45 min</p>
+          </div>
+          <div class="success-detail">
+            <i class="fas fa-credit-card"></i>
+            <h5>Payment</h5>
+            <p id="successPayment">Cash on Delivery</p>
+          </div>
+          <div class="success-detail">
+            <i class="fas fa-receipt"></i>
+            <h5>Total</h5>
+            <p id="successTotal">Rs. 0</p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+          <button onclick="trackOnWhatsApp()" style="display:flex;align-items:center;gap:10px;padding:14px 28px;background:#25D366;color:white;border:none;font-family:var(--font-body);font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:var(--transition);">
+            <i class="fab fa-whatsapp" style="font-size:1.1rem"></i> Track on WhatsApp
+          </button>
+          <a href="menu.html" class="btn btn-outline">Order Again</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Royal Shinwari</span>
+        <p class="footer-tagline">Authentic Taste, Royal Experience</p>
+        <p class="footer-desc">A premium destination for authentic Shinwari cuisine and international dining.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="https://wa.me/923001234567"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="menu.html">Our Menu</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Categories</h4><ul><li><a href="menu.html#bbq">BBQ &amp; Kababs</a></li><li><a href="menu.html#karahi">Shinwari Karahi</a></li><li><a href="menu.html#rice">Rice &amp; Biryani</a></li><li><a href="menu.html#fastfood">Fast Food</a></li><li><a href="menu.html#drinks">Drinks</a></li></ul></div>
+      <div class="footer-col"><h4>Contact Us</h4><div class="footer-contact-item"><i class="fas fa-location-dot"></i><span>Main Bazar Road, Royal Chowk, Khanewal, Punjab</span></div><div class="footer-contact-item"><i class="fas fa-phone"></i><span>+92 300 123 4567</span></div><div class="footer-contact-item"><i class="fas fa-clock"></i><span>Mon – Sun: 12:00 PM – 1:00 AM</span></div></div>
+    </div>
+  </div>
+  <div class="container"><div class="footer-bottom"><p>&copy; 2025 Royal Shinwari Restaurant. All Rights Reserved.</p><p>Designed with <span style="color:var(--dark-red)">♥</span> for Royal Experience</p></div></div>
+</footer>
+
+<a href="https://wa.me/923001234567" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+// ===== CART DATA =====
+const DELIVERY_FEE = 100;
+const TAX_RATE = 0.05;
+const PROMO_CODES = { 'ROYAL10': 10, 'SHINWARI15': 15, 'WELCOME20': 20 };
+
+let cart = JSON.parse(localStorage.getItem('rsr_cart') || '[]');
+let promoDiscount = 0;
+let promoCode = '';
+let orderType = 'delivery';
+let selectedPayment = 'cod';
+
+const RECOMMENDED = [
+  { id: 'r1', name: 'Chapli Kabab', price: 120, cat: 'BBQ', img: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=300' },
+  { id: 'r2', name: 'Seekh Kabab', price: 140, cat: 'BBQ', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300' },
+  { id: 'r3', name: 'Royal Biryani', price: 350, cat: 'Rice', img: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=300' },
+  { id: 'r4', name: 'Shinwari Karahi', price: 1200, cat: 'Karahi', img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=300' },
+  { id: 'r5', name: 'Malai Boti', price: 1200, cat: 'BBQ', img: 'https://images.unsplash.com/photo-1606471191009-63994c53433b?w=300' },
+  { id: 'r6', name: 'Zinger Burger', price: 450, cat: 'Fast Food', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300' },
+];
+
+function saveCart() {
+  localStorage.setItem('rsr_cart', JSON.stringify(cart));
+}
+
+function getSubtotal() {
+  return cart.reduce((s, i) => s + i.price * i.qty, 0);
+}
+
+function getDeliveryFee() {
+  if (orderType !== 'delivery') return 0;
+  return getSubtotal() >= 1500 ? 0 : DELIVERY_FEE;
+}
+
+function getTax(sub) { return Math.round(sub * TAX_RATE); }
+
+function getTotal() {
+  const sub = getSubtotal();
+  return sub + getDeliveryFee() + getTax(sub) - promoDiscount;
+}
+
+function fmtPrice(n) { return 'Rs. ' + n.toLocaleString(); }
+
+// ===== RENDER CART =====
+function renderCart() {
+  const empty = document.getElementById('cartEmpty');
+  const list = document.getElementById('cartItemsList');
+  const instr = document.getElementById('specialInstrWrap');
+  const proceedBtn = document.getElementById('proceedBtn');
+
+  if (cart.length === 0) {
+    empty.style.display = 'block';
+    list.innerHTML = '';
+    instr.style.display = 'none';
+    proceedBtn.disabled = true;
+  } else {
+    empty.style.display = 'none';
+    instr.style.display = 'block';
+    proceedBtn.disabled = false;
+    list.innerHTML = cart.map((item, idx) => `
+      <div class="cart-item" id="ci_${idx}">
+        <img class="cart-item-img" src="${item.img}" alt="${item.name}" />
+        <div class="cart-item-info">
+          <div class="cart-item-cat">${item.cat}</div>
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-unit">${fmtPrice(item.price)} each</div>
+        </div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+          <input class="qty-val" type="text" value="${item.qty}" readonly />
+          <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+        <div class="cart-item-price">${fmtPrice(item.price * item.qty)}</div>
+        <button class="cart-item-remove" onclick="removeItem(${idx})" title="Remove"><i class="fas fa-trash-can"></i></button>
+      </div>
+    `).join('');
+  }
+
+  updateSummary();
+  renderRecommended();
+  updateNavBadge();
+}
+
+function updateSummary() {
+  const sub = getSubtotal();
+  const fee = getDeliveryFee();
+  const tax = getTax(sub);
+  const total = sub + fee + tax - promoDiscount;
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+
+  document.getElementById('itemCount').textContent = count;
+  document.getElementById('subtotalVal').textContent = fmtPrice(sub);
+  document.getElementById('deliveryFee').textContent = fee === 0 ? '🎉 Free' : fmtPrice(fee);
+  document.getElementById('taxVal').textContent = fmtPrice(tax);
+  document.getElementById('totalVal').textContent = fmtPrice(Math.max(0, total));
+
+  if (promoDiscount > 0) {
+    document.getElementById('discountRow').style.display = 'flex';
+    document.getElementById('discountVal').textContent = '− ' + fmtPrice(promoDiscount);
+  }
+}
+
+function renderRecommended() {
+  const cartIds = cart.map(i => i.id);
+  const recs = RECOMMENDED.filter(r => !cartIds.includes(r.id)).slice(0, 5);
+  document.getElementById('recItems').innerHTML = recs.map(r => `
+    <div class="rec-item" onclick="addRecommended('${r.id}', '${r.name.replace(/'/g,"\\'")}', ${r.price}, '${r.cat}', '${r.img}')">
+      <img src="${r.img}" alt="${r.name}" />
+      <div class="rec-item-body">
+        <div class="rec-item-name">${r.name}</div>
+        <div class="rec-item-price">${fmtPrice(r.price)}</div>
+      </div>
+      <button class="rec-item-add"><i class="fas fa-plus"></i> Add</button>
+    </div>
+  `).join('');
+}
+
+function addRecommended(id, name, price, cat, img) {
+  const existing = cart.find(i => i.id === id);
+  if (existing) { existing.qty++; }
+  else { cart.push({ id, name, price, cat, img, qty: 1 }); }
+  saveCart();
+  renderCart();
+  showToast(`${name} added to cart!`);
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) { cart.splice(idx, 1); }
+  saveCart();
+  renderCart();
+}
+
+function removeItem(idx) {
+  const item = cart[idx];
+  cart.splice(idx, 1);
+  saveCart();
+  renderCart();
+  showToast(`${item.name} removed`);
+}
+
+// ===== PROMO =====
+function applyPromo() {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  if (PROMO_CODES[code]) {
+    const pct = PROMO_CODES[code];
+    promoDiscount = Math.round(getSubtotal() * pct / 100);
+    promoCode = code;
+    document.getElementById('promoApplied').classList.add('show');
+    document.getElementById('promoMsg').textContent = `${pct}% discount applied (${code})`;
+    document.getElementById('discountRow').style.display = 'flex';
+    updateSummary();
+    showToast(`Promo code ${code} applied! ${pct}% off`);
+  } else {
+    showToast('Invalid promo code. Try ROYAL10, SHINWARI15 or WELCOME20', 'error');
+  }
+}
+
+// ===== CHECKOUT STEPS =====
+function proceedToCheckout() {
+  if (cart.length === 0) return;
+  document.getElementById('cartView').classList.add('hidden');
+  document.getElementById('checkoutView').classList.add('active');
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step1').classList.add('done');
+  document.getElementById('step2').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderCheckoutSummary();
+}
+
+function backToCart() {
+  document.getElementById('cartView').classList.remove('hidden');
+  document.getElementById('checkoutView').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('step1').classList.remove('done');
+  document.getElementById('step2').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCheckoutSummary() {
+  const sub = getSubtotal();
+  const fee = getDeliveryFee();
+  const tax = getTax(sub);
+  const total = sub + fee + tax - promoDiscount;
+
+  document.getElementById('checkoutSummaryItems').innerHTML = cart.map(item => `
+    <div style="display:flex;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid rgba(255,255,255,0.04);">
+      <img src="${item.img}" style="width:50px;height:50px;object-fit:cover;flex-shrink:0;" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:var(--font-display);font-size:0.95rem;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+        <div style="font-size:0.72rem;color:var(--gray);">x${item.qty}</div>
+      </div>
+      <div style="font-family:var(--font-display);color:var(--gold);font-weight:700;font-size:0.95rem;white-space:nowrap;">${fmtPrice(item.price * item.qty)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('co_subtotal').textContent = fmtPrice(sub);
+  document.getElementById('co_delivery').textContent = fee === 0 ? '🎉 Free' : fmtPrice(fee);
+  document.getElementById('co_tax').textContent = fmtPrice(tax);
+  document.getElementById('co_total').textContent = fmtPrice(Math.max(0, total));
+  if (promoDiscount > 0) {
+    document.getElementById('co_discRow').style.display = 'flex';
+    document.getElementById('co_discount').textContent = '− ' + fmtPrice(promoDiscount);
+  }
+}
+
+// ===== ORDER TYPE =====
+function setOrderType(type) {
+  orderType = type;
+  document.querySelectorAll('.order-type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(type + 'Btn').classList.add('active');
+  document.getElementById('deliveryFields').style.display = type === 'delivery' ? 'block' : 'none';
+  document.getElementById('dineFields').style.display = type === 'dine' ? 'block' : 'none';
+  renderCheckoutSummary();
+}
+
+// ===== PAYMENT =====
+function selectPayment(label) {
+  document.querySelectorAll('.payment-option').forEach(l => l.classList.remove('selected'));
+  label.classList.add('selected');
+  selectedPayment = label.querySelector('input').value;
+}
+
+function toggleScheduleTime() {
+  const val = document.getElementById('co_schedule').value;
+  document.getElementById('scheduleTimeGroup').style.display = val === 'later' ? 'block' : 'none';
+}
+
+// ===== PLACE ORDER =====
+function placeOrder() {
+  const fname = document.getElementById('co_fname').value.trim();
+  const phone = document.getElementById('co_phone').value.trim();
+  if (!fname) { showToast('Please enter your name', 'error'); document.getElementById('co_fname').focus(); return; }
+  if (!phone) { showToast('Please enter your phone number', 'error'); document.getElementById('co_phone').focus(); return; }
+  if (orderType === 'delivery') {
+    const addr = document.getElementById('co_address').value.trim();
+    if (!addr) { showToast('Please enter your delivery address', 'error'); document.getElementById('co_address').focus(); return; }
+  }
+
+  // Generate Order ID
+  const orderId = 'RSR-' + String(Date.now()).slice(-5);
+  const paymentLabels = { cod: 'Cash on Delivery', easypaisa: 'Easypaisa / JazzCash', bank: 'Bank Transfer' };
+  const total = fmtPrice(getTotal());
+
+  // Build WhatsApp message
+  const name = fname + ' ' + (document.getElementById('co_lname').value.trim());
+  const addr = orderType === 'delivery' ? document.getElementById('co_address').value.trim() : '';
+  const city = orderType === 'delivery' ? document.getElementById('co_city').value.trim() : '';
+  const notes = document.getElementById('co_notes').value.trim();
+  const specialInstr = document.getElementById('specialInstr') ? document.getElementById('specialInstr').value.trim() : '';
+
+  const orderLines = cart.map(i => `  • ${i.name} x${i.qty} — ${fmtPrice(i.price * i.qty)}`).join('\n');
+
+  const msg = `🍽️ *NEW ORDER – Royal Shinwari Restaurant*\n\n` +
+    `*Order ID:* ${orderId}\n` +
+    `*Order Type:* ${orderType === 'delivery' ? 'Home Delivery' : orderType === 'pickup' ? 'Self Pickup' : 'Dine In'}\n\n` +
+    `*Customer:* ${name}\n` +
+    `*Phone:* ${phone}\n` +
+    (addr ? `*Address:* ${addr}, ${city}\n` : '') +
+    `\n*Items Ordered:*\n${orderLines}\n\n` +
+    `*Subtotal:* ${fmtPrice(getSubtotal())}\n` +
+    (orderType === 'delivery' ? `*Delivery:* ${fmtPrice(getDeliveryFee())}\n` : '') +
+    `*Tax:* ${fmtPrice(getTax(getSubtotal()))}\n` +
+    (promoDiscount > 0 ? `*Promo (${promoCode}):* -${fmtPrice(promoDiscount)}\n` : '') +
+    `*Total:* ${total}\n` +
+    `*Payment:* ${paymentLabels[selectedPayment]}\n` +
+    (notes ? `\n*Notes:* ${notes}` : '') +
+    (specialInstr ? `\n*Kitchen Notes:* ${specialInstr}` : '');
+
+  // Show success
+  document.getElementById('checkoutView').classList.remove('active');
+  document.getElementById('successView').classList.add('active');
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step2').classList.add('done');
+  document.getElementById('step3').classList.add('active');
+  document.getElementById('orderIdDisplay').textContent = 'Order #' + orderId;
+  document.getElementById('successPayment').textContent = paymentLabels[selectedPayment];
+  document.getElementById('successTotal').textContent = total;
+  document.getElementById('successTime').textContent = orderType === 'pickup' ? '15–20 min' : orderType === 'dine' ? 'Now' : '30–45 min';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Send to WhatsApp
+  setTimeout(() => {
+    window.open(`https://wa.me/923001234567?text=${encodeURIComponent(msg)}`, '_blank');
+  }, 800);
+
+  // Clear cart
+  cart = [];
+  saveCart();
+  updateNavBadge();
+}
+
+function trackOnWhatsApp() {
+  window.open('https://wa.me/923001234567?text=' + encodeURIComponent('Hello! I placed an order recently and would like to track its status. Thank you!'), '_blank');
+}
+
+// ===== WHATSAPP DIRECT ORDER =====
+function orderViaWhatsApp() {
+  if (cart.length === 0) { showToast('Your cart is empty!', 'error'); return; }
+  const lines = cart.map(i => `• ${i.name} x${i.qty} (${fmtPrice(i.price * i.qty)})`).join('\n');
+  const msg = `Hello! I'd like to place the following order:\n\n${lines}\n\nTotal: ${fmtPrice(getTotal())}\n\nPlease confirm availability and delivery time. Thank you!`;
+  window.open(`https://wa.me/923001234567?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ===== NAVBAR BADGE =====
+function updateNavBadge() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('navCartCount');
+  if (badge) badge.textContent = count;
+}
+
+// ===== TOAST =====
+function showToast(msg, type = 'success') {
+  const existing = document.querySelector('.rsr-toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'rsr-toast';
+  toast.style.cssText = `
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+    background:${type === 'error' ? '#c62828' : '#222'};
+    border:1px solid ${type === 'error' ? 'rgba(239,83,80,0.4)' : 'rgba(201,168,76,0.4)'};
+    color:${type === 'error' ? '#ffcdd2' : 'var(--white)'};
+    padding:12px 24px; font-size:0.82rem; font-family:var(--font-body);
+    z-index:9999; white-space:nowrap; box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    animation:toastIn 0.3s ease both;
+  `;
+  toast.textContent = msg;
+  document.head.insertAdjacentHTML('beforeend', `<style>@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}</style>`);
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ===== MOBILE NAV =====
+document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobileNav').classList.add('open'));
+document.getElementById('navClose').addEventListener('click', () => document.getElementById('mobileNav').classList.remove('open'));
+
+// ===== INIT =====
+renderCart();
+updateNavBadge();
+</script>
+</body>
+</html>

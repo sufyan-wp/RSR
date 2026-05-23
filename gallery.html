@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Royal Shinwari Restaurant Gallery – Photos of our food, restaurant, dining area, and events." />
+  <title>Gallery – Royal Shinwari Restaurant</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* FILTER BUTTONS */
+    .gallery-filter {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 50px 0 60px;
+    }
+    .filter-btn {
+      padding: 10px 26px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: var(--gray);
+      transition: var(--transition);
+      font-family: var(--font-body);
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+    /* GALLERY GRID */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 220px;
+      gap: 8px;
+      padding-bottom: 80px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--dark2);
+    }
+    .gallery-item.span-2 { grid-column: span 2; }
+    .gallery-item.span-row-2 { grid-row: span 2; }
+    .gallery-item.span-both { grid-column: span 2; grid-row: span 2; }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.08); }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .gallery-item:hover .gallery-overlay { background: rgba(0,0,0,0.6); }
+    .gallery-overlay-icon {
+      width: 50px;
+      height: 50px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1.2rem;
+      transform: scale(0);
+      transition: var(--transition);
+    }
+    .gallery-item:hover .gallery-overlay-icon { transform: scale(1); }
+    .gallery-overlay-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      font-weight: 600;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: var(--transition) 0.05s;
+    }
+    .gallery-item:hover .gallery-overlay-label { transform: translateY(0); opacity: 1; }
+
+    .gallery-item[data-hidden="true"] { display: none; }
+
+    /* LIGHTBOX */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,0.95);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      box-shadow: var(--shadow);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .lightbox-close:hover { background: var(--gold); color: var(--black); }
+    .lightbox-prev, .lightbox-next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(201,168,76,0.4);
+      background: rgba(0,0,0,0.6);
+      color: var(--gold);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .lightbox-prev:hover, .lightbox-next:hover { background: var(--gold); color: var(--black); border-color: var(--gold); }
+    .lightbox-prev { left: 20px; }
+    .lightbox-next { right: 20px; }
+    .lightbox-caption {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* INSTAGRAM CTA */
+    .insta-cta {
+      background: var(--dark2);
+      text-align: center;
+      padding: 70px 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .insta-cta h3 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 12px; }
+    .insta-cta p { font-size: 0.88rem; color: var(--gray); margin-bottom: 28px; }
+
+    @media (max-width: 1024px) {
+      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; }
+      .gallery-item.span-both { grid-column: span 2; }
+    }
+    @media (max-width: 480px) {
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; }
+      .gallery-item.span-row-2 { grid-row: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">Royal Shinwari</span>
+        <span class="logo-sub">Authentic Taste, Royal Experience</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="gallery.html" class="active">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="contact.html#booking" class="nav-cta">Book a Table</a></li>
+      </ul>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" id="navClose"><i class="fas fa-times"></i></button>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="menu.html">Menu</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact</a>
+  <a href="contact.html#booking" style="color:var(--gold)">Book a Table</a>
+</div>
+
+<section class="page-hero">
+  <div class="page-hero-content">
+    <h1>Our <span class="gold-text">Gallery</span></h1>
+    <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span>Gallery</span></p>
+  </div>
+</section>
+
+<div class="container">
+  <!-- FILTER -->
+  <div class="gallery-filter">
+    <button class="filter-btn active" data-filter="all">All Photos</button>
+    <button class="filter-btn" data-filter="food">Food &amp; Dishes</button>
+    <button class="filter-btn" data-filter="restaurant">Restaurant</button>
+    <button class="filter-btn" data-filter="dining">Dining Area</button>
+    <button class="filter-btn" data-filter="events">Events &amp; Family Hall</button>
+  </div>
+
+  <!-- GALLERY GRID -->
+  <div class="gallery-grid" id="galleryGrid">
+
+    <!-- FOOD -->
+    <div class="gallery-item span-both fade-up" data-category="food" data-src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=1200" data-label="Shinwari Karahi">
+      <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=800" alt="Shinwari Karahi" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Shinwari Karahi</span></div>
+    </div>
+
+    <div class="gallery-item span-row-2 fade-up delay-1" data-category="restaurant" data-src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200" data-label="Restaurant Interior">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600" alt="Restaurant" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Restaurant</span></div>
+    </div>
+
+    <div class="gallery-item fade-up delay-2" data-category="food" data-src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1200" data-label="Chapli Kabab">
+      <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500" alt="Chapli Kabab" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Chapli Kabab</span></div>
+    </div>
+
+    <div class="gallery-item fade-up delay-3" data-category="dining" data-src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200" data-label="Dining Area">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500" alt="Dining Area" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Dining Area</span></div>
+    </div>
+
+    <div class="gallery-item fade-up" data-category="food" data-src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=1200" data-label="Royal Biryani">
+      <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=500" alt="Biryani" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Royal Biryani</span></div>
+    </div>
+
+    <div class="gallery-item span-2 fade-up delay-1" data-category="events" data-src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1200" data-label="Family Hall">
+      <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800" alt="Family Hall" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Family Hall</span></div>
+    </div>
+
+    <div class="gallery-item fade-up delay-2" data-category="food" data-src="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=1200" data-label="Seekh Kabab">
+      <img src="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=500" alt="Seekh Kabab" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Seekh Kabab</span></div>
+    </div>
+
+    <div class="gallery-item span-row-2 fade-up delay-3" data-category="restaurant" data-src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200" data-label="Kitchen View">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500" alt="Kitchen" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Our Kitchen</span></div>
+    </div>
+
+    <div class="gallery-item fade-up" data-category="food" data-src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=1200" data-label="Chicken Tikka">
+      <img src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=500" alt="Chicken Tikka" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Chicken Tikka</span></div>
+    </div>
+
+    <div class="gallery-item fade-up delay-1" data-category="dining" data-src="https://images.unsplash.com/photo-1544148103-0773bf10d330?w=1200" data-label="VIP Dining Room">
+      <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?w=500" alt="VIP Room" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">VIP Dining Room</span></div>
+    </div>
+
+    <div class="gallery-item span-2 fade-up delay-2" data-category="events" data-src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1200" data-label="Wedding Reception">
+      <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800" alt="Wedding Event" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Wedding Reception</span></div>
+    </div>
+
+    <div class="gallery-item fade-up" data-category="food" data-src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=1200" data-label="Mutton Karahi">
+      <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=500" alt="Mutton Karahi" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Mutton Karahi</span></div>
+    </div>
+
+    <div class="gallery-item fade-up delay-1" data-category="restaurant" data-src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200" data-label="Restaurant Entrance">
+      <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=500" alt="Restaurant" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Restaurant Entrance</span></div>
+    </div>
+
+    <div class="gallery-item fade-up delay-2" data-category="food" data-src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1200" data-label="Royal Burger">
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Burger" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Royal Burger</span></div>
+    </div>
+
+    <div class="gallery-item span-both fade-up delay-3" data-category="dining" data-src="https://images.unsplash.com/photo-1552566626-52f8b828329e?w=1200" data-label="Main Dining Hall">
+      <img src="https://images.unsplash.com/photo-1552566626-52f8b828329e?w=800" alt="Dining Hall" loading="lazy" />
+      <div class="gallery-overlay"><div class="gallery-overlay-icon"><i class="fas fa-search-plus"></i></div><span class="gallery-overlay-label">Main Dining Hall</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- INSTAGRAM CTA -->
+<div class="insta-cta">
+  <h3>Follow Our <span class="gold-text">Journey</span></h3>
+  <p>Stay updated with our latest dishes, events, and special offers on social media.</p>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <a href="#" class="btn btn-outline"><i class="fab fa-instagram"></i> @RoyalShinwariRestaurant</a>
+    <a href="https://wa.me/923001234567" class="btn btn-gold"><span><i class="fab fa-whatsapp"></i> WhatsApp Us</span></a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Royal Shinwari</span>
+        <p class="footer-tagline">Authentic Taste, Royal Experience</p>
+        <p class="footer-desc">A premium destination for authentic Shinwari cuisine and international dining.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="https://wa.me/923001234567"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="menu.html">Our Menu</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Explore</h4><ul><li><a href="menu.html#bbq">BBQ &amp; Kababs</a></li><li><a href="menu.html#karahi">Shinwari Karahi</a></li><li><a href="menu.html#rice">Rice &amp; Biryani</a></li><li><a href="menu.html#fastfood">Fast Food</a></li><li><a href="contact.html#booking">Book a Table</a></li></ul></div>
+      <div class="footer-col"><h4>Contact Us</h4><div class="footer-contact-item"><i class="fas fa-location-dot"></i><span>Main Bazar Road, Royal Chowk, Khanewal, Punjab</span></div><div class="footer-contact-item"><i class="fas fa-phone"></i><span>+92 300 123 4567</span></div><div class="footer-contact-item"><i class="fas fa-clock"></i><span>Mon – Sun: 12:00 PM – 1:00 AM</span></div></div>
+    </div>
+  </div>
+  <div class="container"><div class="footer-bottom"><p>&copy; 2025 Royal Shinwari Restaurant. All Rights Reserved.</p><p>Designed with <span style="color:var(--dark-red)">♥</span> for Royal Experience</p></div></div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose"><i class="fas fa-times"></i></button>
+  <button class="lightbox-prev" id="lightboxPrev"><i class="fas fa-chevron-left"></i></button>
+  <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+  <button class="lightbox-next" id="lightboxNext"><i class="fas fa-chevron-right"></i></button>
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<a href="https://wa.me/923001234567" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+  document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobileNav').classList.add('open'));
+  document.getElementById('navClose').addEventListener('click', () => document.getElementById('mobileNav').classList.remove('open'));
+
+  // FILTER
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const galleryItems = document.querySelectorAll('.gallery-item');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      galleryItems.forEach(item => {
+        if (filter === 'all' || item.dataset.category === filter) {
+          item.removeAttribute('data-hidden');
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // LIGHTBOX
+  let currentIndex = 0;
+  const visibleItems = () => Array.from(galleryItems).filter(i => i.style.display !== 'none');
+
+  galleryItems.forEach((item, idx) => {
+    item.addEventListener('click', () => {
+      const visible = visibleItems();
+      currentIndex = visible.indexOf(item);
+      openLightbox(visible[currentIndex]);
+    });
+  });
+
+  function openLightbox(item) {
+    document.getElementById('lightboxImg').src = item.dataset.src;
+    document.getElementById('lightboxCaption').textContent = item.dataset.label;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  document.getElementById('lightboxClose').addEventListener('click', () => {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  });
+
+  document.getElementById('lightboxPrev').addEventListener('click', () => {
+    const visible = visibleItems();
+    currentIndex = (currentIndex - 1 + visible.length) % visible.length;
+    openLightbox(visible[currentIndex]);
+  });
+
+  document.getElementById('lightboxNext').addEventListener('click', () => {
+    const visible = visibleItems();
+    currentIndex = (currentIndex + 1) % visible.length;
+    openLightbox(visible[currentIndex]);
+  });
+
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target === e.currentTarget) {
+      e.currentTarget.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+
+  // Keyboard nav
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow = ''; }
+    if (e.key === 'ArrowLeft') document.getElementById('lightboxPrev').click();
+    if (e.key === 'ArrowRight') document.getElementById('lightboxNext').click();
+  });
+
+  // Fade observer
+  const observer = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
